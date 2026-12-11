@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b18">
+<meta name="description" content="佳林专属的 3D 许愿树，挂上照片，写下心愿。">
+<title>佳林专属 · 许愿树</title>
+<link rel="stylesheet" href="/style.css">
+<style>.top a.outline{color:var(--gold);text-decoration:none;font-size:14px;margin-left:auto;margin-right:14px}.top a.outline:hover{text-decoration:underline}</style>
+<script defer src="/vendor/three.min.js"></script>
+<script defer src="/name-formation.js"></script>
+<script defer src="/scene.js"></script>
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true">✧</span><h1>佳林专属</h1></div>
+  <a class="outline" href="/">返回原版松树</a>
+  <button type="button" id="sound" class="outline" aria-pressed="false"><span aria-hidden="true">♫</span> 音乐</button>
+</header>
+<main>
+  <section class="stage" id="stage" aria-label="3D 许愿树">
+    <div class="scene-title"><h2>许愿树</h2><p id="modeName">松林</p></div>
+    <div id="world" tabindex="0" aria-label="许愿树场景。拖动旋转，滚轮或双指缩放。也可使用方向键和加减键。"></div>
+    <p id="error" hidden>当前浏览器无法显示 3D 场景。你仍然可以写心愿和浏览照片。</p>
+    <video id="camera" playsinline muted hidden></video>
+    <div class="stage-bottom">
+      <p>拖动旋转 <b>·</b> 滚动或双指缩放 <b>·</b> 点击挂饰</p>
+      <nav id="modes" aria-label="场景造型"></nav>
+    </div>
+    <span class="corner corner-a"></span><span class="corner corner-b"></span>
+  </section>
+  <aside class="panel" aria-label="许愿树工具">
+    <section>
+      <h2>我的收藏</h2>
+      <div class="actions">
+        <button type="button" id="compose" class="primary"><span aria-hidden="true">✎</span> 写心愿</button>
+        <button type="button" id="upload"><span aria-hidden="true">▧</span> 挂照片</button>
+        <button type="button" id="library"><span aria-hidden="true">♡</span> 查看收藏 <small id="count">0</small></button>
+        <button type="button" id="postcard"><span aria-hidden="true">▣</span> 保存明信片</button>
+      </div>
+      <input id="files" type="file" accept="image/*" multiple hidden>
+    </section>
+    <section>
+      <h2>场景配色</h2>
+      <div id="palettes" class="swatches"></div>
+      <label class="check"><input id="cycle" type="checkbox"> 自动变换配色</label>
+    </section>
+    <section>
+      <h2>挂饰 <small id="ornamentCount" aria-live="polite"></small></h2>
+      <div class="actions">
+        <button type="button" id="add">＋ 添加挂饰</button>
+        <button type="button" id="burst">✦ 放一串</button>
+      </div>
+      <div class="fields">
+        <label>颜色<select id="ornament"><option value="gold">蜜糖金</option><option value="mint">薄荷绿</option><option value="rose">草莓粉</option><option value="cocoa">可可棕</option></select></label>
+        <label>表情<select id="face"><option value="happy">开心</option><option value="wink">眨眼</option><option value="sleep">闭眼</option></select></label>
+        <label>排列<select id="pose"><option value="hang">自然垂挂</option><option value="neat">对称排列</option><option value="stack">叠高</option></select></label>
+        <button type="button" id="wave">波浪</button>
+      </div>
+    </section>
+    <details>
+      <summary>氛围与视角</summary>
+      <div class="fields">
+        <label>天气<select id="weather"><option value="snow">飘雪</option><option value="ember">金粉</option><option value="firefly">萤火</option><option value="flurry">风雪</option></select></label>
+        <label>镜头<select id="lens"><option value="standard">标准</option><option value="low">低角度</option><option value="macro">特写</option></select></label>
+      </div>
+      <div class="ranges">
+        <label>弹性<input id="elastic" type="range" min="0" max="100" value="75"></label>
+        <label>速度<input id="speed" type="range" min="0" max="100" value="55"></label>
+        <label>亮度<input id="shine" type="range" min="10" max="100" value="80"></label>
+      </div>
+      <div class="actions">
+        <button type="button" id="breeze" aria-pressed="false">微风</button>
+        <button type="button" id="dome" aria-pressed="false">水晶罩</button>
+        <button type="button" id="gesture" aria-pressed="false">手势控制</button>
+        <button type="button" id="party" aria-pressed="false">篝火聚会</button>
+      </div>
+      <div class="actions" id="partyActions" hidden>
+        <button type="button" id="cheers">举杯</button>
+        <button type="button" id="pov" aria-pressed="false">入座视角</button>
+      </div>
+    </details>
+  </aside>
+</main>
+<div id="status" role="status" hidden></div>
+<dialog id="editor">
+  <form id="wishForm">
+    <header><h2>写一张心愿卡</h2><button type="button" class="close" aria-label="关闭">×</button></header>
+    <label>写给谁<input name="to" maxlength="28" placeholder="佳林"></label>
+    <label>心愿<textarea name="message" rows="4" maxlength="240" required placeholder="写下想留在树上的一句话"></textarea></label>
+    <div class="fields"><label>署名<input name="from" maxlength="24" placeholder="你的名字"></label><label>卡片颜色<select name="paper"><option value="cream">奶油</option><option value="pink">樱粉</option><option value="mint">青绿</option><option value="night">夜蓝</option></select></label></div>
+    <footer><button type="button" id="inspire">给我一点灵感</button><button type="submit" class="primary">挂上许愿树</button></footer>
+  </form>
+</dialog>
+<dialog id="viewer">
+  <header><h2>我的收藏</h2><button type="button" class="close" aria-label="关闭">×</button></header>
+  <div id="memory"></div>
+  <footer id="browse">
+    <button type="button" id="prev">上一张</button><span id="page"></span><button type="button" id="next">下一张</button>
+  </footer>
+  <footer id="memoryTools"><button type="button" id="share">复制心愿链接</button><button type="button" id="remove">移除</button></footer>
+</dialog>
+<dialog id="card">
+  <header><h2>明信片预览</h2><button type="button" class="close" aria-label="关闭">×</button></header>
+  <img id="capture" alt="佳林专属许愿树明信片">
+  <footer><a id="download" class="primary" download="佳林专属-许愿树.png">下载 PNG</a></footer>
+</dialog>
+</body>
+</html>
